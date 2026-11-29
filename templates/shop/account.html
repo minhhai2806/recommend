@@ -1,0 +1,37 @@
+{% extends "shop/base.html" %}
+{% set heading = {'register': 'Tạo tài khoản', 'login': 'Đăng nhập', 'profile': 'Tài khoản của bạn'}[page] %}
+{% block title %}{{ heading }}{% endblock %}
+{% block body %}
+  <section class="panel narrow">
+    <h1>{{ heading }}</h1>
+    <form class="form" method="post">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}">
+      {% if page == 'login' %}
+        <label>Email hoặc số điện thoại <input name="identity" maxlength="254" autocomplete="username" required></label>
+        <label>Mật khẩu <input name="password" type="password" autocomplete="current-password" maxlength="256" required></label>
+      {% else %}
+        <label>Tên hiển thị <input name="name" maxlength="80" value="{{ g.account.name if page == 'profile' else request.form.get('name', '') }}" required></label>
+        <label>Email <input name="email" type="email" maxlength="254" value="{{ g.account.email if page == 'profile' else request.form.get('email', '') }}" required></label>
+        <label>Số điện thoại <input name="phone" type="tel" maxlength="30" value="{{ (g.account.phone or '') if page == 'profile' else request.form.get('phone', '') }}"></label>
+        {% if page == 'register' %}
+          <label>Mật khẩu <input name="password" type="password" minlength="8" maxlength="256" autocomplete="new-password" required></label>
+          <label>Loại tài khoản <select name="role"><option value="customer">Người mua</option><option value="seller">Người bán</option></select></label>
+        {% else %}
+          <label>Địa chỉ <input name="address" maxlength="400" value="{{ g.account.address }}"></label>
+          <label>Ngày sinh <input name="birth_date" type="date" value="{{ g.account.birth_date or '' }}"></label>
+          <details>
+            <summary>Đổi mật khẩu</summary>
+            <label>Mật khẩu hiện tại <input name="current_password" type="password" autocomplete="current-password" maxlength="256"></label>
+            <label>Mật khẩu mới <input name="new_password" type="password" autocomplete="new-password" minlength="8" maxlength="256"></label>
+          </details>
+        {% endif %}
+      {% endif %}
+      <button>{{ 'Lưu thông tin' if page == 'profile' else heading }}</button>
+    </form>
+    {% if page == 'login' %}
+      <p>Chưa có tài khoản? <a href="{{ url_for('shop.register', next=request.args.get('next')) }}">Đăng ký</a></p>
+    {% elif page == 'register' %}
+      <p>Đã có tài khoản? <a href="{{ url_for('shop.login', next=request.args.get('next')) }}">Đăng nhập</a></p>
+    {% endif %}
+  </section>
+{% endblock %}

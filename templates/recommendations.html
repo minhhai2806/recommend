@@ -1,0 +1,195 @@
+`<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f4">
+  <title>Gợi ý sản phẩm · Nori</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='recommendations.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark">n.</span>
+      <span>NORI<span class="brand-caption">PERSONAL SHOPPING</span></span>
+    </a>
+    <nav class="top-nav" aria-label="Điều hướng chính">
+      <a href="/">Trang chủ</a>
+      <a class="{{ 'active' if mode == 'content' else '' }}" href="{{ url_for('main') }}">Theo sản phẩm</a>
+      <a class="{{ 'active' if mode == 'collaborative' else '' }}" href="{{ url_for('main1') }}">Theo người dùng</a>
+    </nav>
+    <a class="nav-cta" href="#recommendation-form">Khám phá <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main class="page-shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="status-dot"></span> GỢI Ý CÁ NHÂN HOÁ · MUA SẮM THÔNG MINH</div>
+        <h1>Tìm món hợp gu.<br><span>Đỡ mất thời gian.</span></h1>
+        <p>Khám phá sản phẩm đáng cân nhắc dựa trên nội dung sản phẩm hoặc hành vi của người mua.</p>
+        <div class="hero-pills">
+          <span><b>01</b> Chọn cách gợi ý</span>
+          <span><b>02</b> Nhập thông tin</span>
+          <span><b>03</b> Khám phá kết quả</span>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orb orb-one"></div>
+        <div class="orb orb-two"></div>
+        <div class="orbit-card">
+          <span class="orbit-label">YOUR NEXT FIND</span>
+          <span class="orbit-star">✳</span>
+          <strong>Good things<br>find their way.</strong>
+          <span class="orbit-footer"><i></i> Được chọn riêng cho bạn</span>
+        </div>
+        <span class="spark spark-one">✳</span>
+        <span class="spark spark-two">✦</span>
+      </div>
+      <div class="hero-index">01 <span>/ 03</span></div>
+    </section>
+
+    <section class="stats-strip" aria-label="Thông tin hệ thống">
+      <div class="stat-item"><span class="stat-icon">◈</span><span><strong>{{ "{:,}".format(catalog_count) }}</strong><small>SẢN PHẨM TRONG DANH MỤC</small></span></div>
+      <div class="stat-item"><span class="stat-icon">✳</span><span><strong>02</strong><small>PHƯƠNG PHÁP GỢI Ý</small></span></div>
+      <div class="stat-note">Được hỗ trợ bởi dữ liệu sản phẩm &amp; tương tác mua sắm.</div>
+    </section>
+
+    <section class="workspace" id="recommendation-form">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow muted-eyebrow">BẮT ĐẦU TỪ ĐÂY</div>
+          <h2>Bạn muốn khám phá theo cách nào?</h2>
+        </div>
+        <span class="step-tag">BƯỚC 01 <span>—</span> CHỌN MÔ HÌNH</span>
+      </div>
+
+      <div class="mode-switch" role="tablist" aria-label="Chọn phương pháp gợi ý">
+        <a class="mode-option {{ 'selected' if mode == 'content' else '' }}" href="{{ url_for('main') }}" role="tab" aria-selected="{{ 'true' if mode == 'content' else 'false' }}">
+          <span class="mode-icon">⌕</span>
+          <span><strong>Từ sản phẩm</strong><small>Tìm món có nội dung tương tự</small></span>
+          <span class="mode-arrow">↗</span>
+        </a>
+        <a class="mode-option {{ 'selected' if mode == 'collaborative' else '' }}" href="{{ url_for('main1') }}" role="tab" aria-selected="{{ 'true' if mode == 'collaborative' else 'false' }}">
+          <span class="mode-icon people-icon">◎</span>
+          <span><strong>Từ người dùng</strong><small>Khám phá lựa chọn của người mua tương tự</small></span>
+          <span class="mode-arrow">↗</span>
+        </a>
+      </div>
+
+      <div class="search-panel">
+        <div class="search-panel-title">
+          <span class="search-step">02</span>
+          <div>
+            <h3>{{ "Chọn sản phẩm làm cảm hứng" if mode == "content" else "Nhập mã người dùng" }}</h3>
+            <p>{{ "Chúng tôi sẽ tìm những sản phẩm có đặc điểm gần nhất." if mode == "content" else "Gợi ý dựa trên những người có lịch sử đánh giá tương tự." }}</p>
+          </div>
+        </div>
+        <form class="search-form" action="{{ url_for('recommendations' if mode == 'content' else 'recommendations1') }}" method="post">
+          {% if mode == "content" %}
+          <label class="input-wrap" for="productInput">
+            <span class="input-icon">⌕</span>
+            <input id="productInput" type="search" name="prod" value="{{ query or '' }}" list="productSuggestions" placeholder="Ví dụ: OPI Infinite Shine..." autocomplete="off" required>
+            <datalist id="productSuggestions"></datalist>
+          </label>
+          {% else %}
+          <label class="input-wrap" for="userInput">
+            <span class="input-icon">◎</span>
+            <input id="userInput" type="number" name="target_user_id" value="{{ query or '' }}" min="1" placeholder="Ví dụ: 7" required>
+          </label>
+          {% endif %}
+          <label class="count-wrap" for="resultCount">
+            <span>SỐ GỢI Ý</span>
+            <select id="resultCount" name="nbr">
+              {% for count in [4, 8, 12, 16, 24] %}
+              <option value="{{ count }}" {{ 'selected' if (top_n or 8)|int == count else '' }}>{{ count }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <button class="submit-button" type="submit">Tìm gợi ý <span aria-hidden="true">↗</span></button>
+        </form>
+        {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+        <p class="privacy-note"><span>✦</span> Gợi ý được tạo trực tiếp từ dữ liệu của hệ thống.</p>
+      </div>
+
+      {% if recommendations is not none %}
+      <section class="results-section" aria-live="polite">
+        <div class="results-heading">
+          <div>
+            <div class="eyebrow muted-eyebrow">ĐÃ TÌM THẤY {{ recommendations|length }} GỢI Ý</div>
+            <h2>Những lựa chọn dành cho bạn</h2>
+          </div>
+          {% if response_time_ms is defined %}
+          <div class="latency-card">
+            <span class="latency-icon">↯</span>
+            <span><small>MODEL LATENCY</small><strong>{{ "%.2f"|format(response_time_ms) }} <em>ms</em></strong></span>
+          </div>
+          {% endif %}
+        </div>
+        <div class="product-grid">
+          {% for _, product in recommendations.iterrows() %}
+          <article class="product-card">
+            <div class="product-image-wrap">
+              <img src="{{ product['ImageURL'].split('|')[0].strip() if product['ImageURL'] else url_for('static', filename='img/img_1.png') }}" alt="{{ product['Name'] }}" loading="lazy" onerror="this.src='{{ url_for('static', filename='img/img_1.png') }}'">
+              <span class="match-label"><span>✳</span> GỢI Ý</span>
+            </div>
+            <div class="product-info">
+              <p class="product-brand">{{ product['Brand'] if product['Brand'] else 'NORI SELECT' }}</p>
+              <h3>{{ product['Name'] }}</h3>
+              <div class="product-meta">
+                <span class="rating">★ {{ "%.1f"|format(product['Rating']|float) }}</span>
+                <span>{{ product['ReviewCount'] }} đánh giá</span>
+              </div>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+      {% elif not error %}
+      <div class="empty-state">
+        <span class="empty-star">✳</span>
+        <div><strong>Điều hay ho đang chờ bạn.</strong><p>Chọn một sản phẩm hoặc mã người dùng để bắt đầu khám phá.</p></div>
+      </div>
+      {% endif %}
+    </section>
+
+    <footer class="page-footer">
+      <a class="brand footer-brand" href="/"><span class="brand-mark">n.</span><span>NORI<span class="brand-caption">PERSONAL SHOPPING</span></span></a>
+      <span>Gợi ý thông minh cho lựa chọn tốt hơn.</span>
+      <span>© 2026 NORI</span>
+    </footer>
+  </main>
+
+  {% if mode == "content" %}
+  <script>
+    const productInput = document.getElementById("productInput");
+    const productSuggestions = document.getElementById("productSuggestions");
+    let suggestionController;
+
+    productInput.addEventListener("input", async () => {
+      const query = productInput.value.trim();
+      if (query.length < 2) {
+        productSuggestions.replaceChildren();
+        return;
+      }
+
+      suggestionController?.abort();
+      suggestionController = new AbortController();
+      try {
+        const response = await fetch(`/autocomplete?q=${encodeURIComponent(query)}`, {
+          signal: suggestionController.signal
+        });
+        if (!response.ok) throw new Error(`Suggestion request failed: ${response.status}`);
+        const suggestions = await response.json();
+        productSuggestions.replaceChildren(...suggestions.map((name) => {
+          const option = document.createElement("option");
+          option.value = name;
+          return option;
+        }));
+      } catch (error) {
+        if (error.name !== "AbortError") console.error("Could not load product suggestions:", error);
+      }
+    });
+  </script>
+  {% endif %}
+</body>
+</html>

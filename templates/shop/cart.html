@@ -1,0 +1,39 @@
+{% extends "shop/base.html" %}
+{% block title %}Giỏ hàng{% endblock %}
+{% block body %}
+  <h1 class="page-title">Giỏ hàng</h1>
+  {% if items %}
+    <div class="checkout">
+      <section class="panel">
+        <h2>Sản phẩm đã chọn</h2>
+        {% for item in items %}
+          <article class="line-item">
+            {% if item.active %}<a href="{{ url_for('shop.detail', product_id=item.id) }}">{{ item.name }}</a>{% else %}<strong>{{ item.name }}</strong>{% endif %}
+            <p>{{ item.price | vnd }} / sản phẩm</p>
+            {% if not item.active or item.stock < item.quantity %}<p class="meta">Số lượng khả dụng {{ item.stock if item.active else 0 }}.</p>{% endif %}
+            <form class="actions" method="post" action="{{ url_for('shop.update_cart', product_id=item.id) }}">
+              <input type="hidden" name="csrf" value="{{ session.csrf }}">
+              <input class="quantity" name="quantity" type="number" min="1" value="{{ item.quantity }}" aria-label="Số lượng" {{ 'disabled' if not item.active or not item.stock }}>
+              {% if item.active and item.stock %}<button class="secondary small" name="action" value="update">Cập nhật</button>{% endif %}
+              <button class="text-button" name="action" value="remove" formnovalidate>Xóa</button>
+            </form>
+          </article>
+        {% endfor %}
+      </section>
+      <section class="panel">
+        <h2>Thông tin giao hàng</h2>
+        <form class="form" method="post" action="{{ url_for('shop.checkout') }}">
+          <input type="hidden" name="csrf" value="{{ session.csrf }}">
+          <label>Người nhận <input name="recipient" value="{{ g.account.name }}" maxlength="80" required></label>
+          <label>Số điện thoại <input name="phone" type="tel" value="{{ g.account.phone or '' }}" maxlength="30" required></label>
+          <label>Địa chỉ <textarea name="address" maxlength="400" required>{{ g.account.address }}</textarea></label>
+          <p>Thanh toán khi nhận hàng</p>
+          <strong class="price">Tổng cộng {{ total | vnd }}</strong>
+          <button>Đặt hàng</button>
+        </form>
+      </section>
+    </div>
+  {% else %}
+    <div class="panel"><p>Giỏ hàng đang trống.</p><a class="button" href="{{ url_for('shop.home') }}">Xem sản phẩm</a></div>
+  {% endif %}
+{% endblock %}

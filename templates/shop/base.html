@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Cửa hàng{% endblock %} · Mua Sắm</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='shop.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="shell nav" aria-label="Điều hướng chính">
+      <a class="logo" href="{{ url_for('shop.home') }}"><span aria-hidden="true">M</span> Mua Sắm</a>
+      <div class="nav-links">
+        <a href="{{ url_for('shop.home') }}">Cửa hàng</a>
+        <a href="{{ url_for('main') }}">Thử mô hình</a>
+        <a href="{{ url_for('shop.cart') }}">Giỏ hàng <b>{{ g.cart_count }}</b></a>
+        {% if g.account %}
+          {% if g.account.role == 'seller' %}<a href="{{ url_for('shop.seller') }}">Kênh bán hàng</a>{% endif %}
+          <a href="{{ url_for('shop.orders') }}">Đơn hàng</a>
+          <a href="{{ url_for('shop.profile') }}">Tài khoản</a>
+          <form method="post" action="{{ url_for('shop.logout') }}">
+            <input type="hidden" name="csrf" value="{{ session.csrf }}">
+            <button class="text-button">Đăng xuất</button>
+          </form>
+        {% else %}
+          <a class="button small" href="{{ url_for('shop.login') }}">Đăng nhập</a>
+        {% endif %}
+      </div>
+    </nav>
+  </header>
+  <main class="shell">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <p class="notice {{ category }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block body %}{% endblock %}
+  </main>
+  <footer class="shell footer">Mua Sắm · Cửa hàng thử nghiệm</footer>
+</body>
+</html>

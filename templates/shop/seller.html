@@ -1,0 +1,19 @@
+{% extends "shop/base.html" %}
+{% block title %}Kênh bán hàng{% endblock %}
+{% block body %}
+  <div class="section-heading">
+    <h1>Kênh bán hàng</h1>
+    <a class="button" href="{{ url_for('shop.edit_product') }}">Thêm sản phẩm</a>
+  </div>
+  <section class="panel">
+    <h2>Sản phẩm của bạn</h2>
+    {% for p in items %}
+      <article class="line-item seller-row">
+        <div><a href="{{ url_for('shop.detail', product_id=p.id) }}">{{ p.name }}</a><p class="meta">{{ p.price | vnd }} · Tồn kho {{ p.stock }}</p></div>
+        <a class="button secondary small" href="{{ url_for('shop.edit_product', product_id=p.id) }}">Chỉnh sửa</a>
+      </article>
+    {% else %}
+      <p class="meta">Bạn chưa đăng sản phẩm nào.</p>
+    {% endfor %}
+  </section>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "shop/base.html" %}
+{% from "shop/_products.html" import cards %}
+{% block body %}
+  <section class="hero">
+    <div>
+      <h1>Khám phá cửa hàng</h1>
+      <p>Tìm theo tên, thương hiệu hoặc danh mục sản phẩm.</p>
+    </div>
+    <form class="search" method="get" action="{{ url_for('shop.home') }}">
+      <label>Từ khóa <input name="q" value="{{ q }}" placeholder="Ví dụ OPI, dầu gội…" maxlength="150"></label>
+      <label>Danh mục
+        <select name="category">
+          <option value="">Tất cả danh mục</option>
+          {% for item in categories %}
+            <option value="{{ item.category }}" {{ 'selected' if item.category == category }}>{{ item.category }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button>Tìm kiếm</button>
+    </form>
+  </section>
+  {% if featured %}
+    <section class="section">
+      <h2>{{ source }}</h2>
+      {{ cards(featured) }}
+    </section>
+  {% endif %}
+  <section class="section">
+    <h2>{{ 'Kết quả tìm kiếm' if q or category else 'Danh mục sản phẩm' }}</h2>
+    {{ cards(products) }}
+    {% if not products %}<p class="empty">Không tìm thấy sản phẩm phù hợp.</p>{% endif %}
+    {% if page > 1 or more %}
+      <nav class="pager" aria-label="Phân trang">
+        {% if page > 1 %}<a class="button secondary" href="{{ url_for('shop.home', q=q, category=category, page=page-1) }}">Trang trước</a>{% endif %}
+        <span>Trang {{ page }}</span>
+        {% if more %}<a class="button secondary" href="{{ url_for('shop.home', q=q, category=category, page=page+1) }}">Trang tiếp</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+{% endblock %}

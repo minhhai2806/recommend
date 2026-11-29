@@ -1,0 +1,19 @@
+{% extends "shop/base.html" %}
+{% block title %}Đơn hàng{% endblock %}
+{% block body %}
+  <h1 class="page-title">Đơn hàng của bạn</h1>
+  {% for group in orders | groupby('id', case_sensitive=true) | reverse %}
+    {% set order = group.list[0] %}
+    <section class="panel order">
+      <h2>Đơn #{{ order.id }}</h2>
+      <p class="meta">{{ order.created_at }} UTC · Thanh toán khi nhận hàng</p>
+      <p>{{ order.recipient }} · {{ order.phone }} · {{ order.address }}</p>
+      <ul>
+        {% for item in group.list %}<li>{{ item.name }} · {{ item.quantity }} × {{ item.price | vnd }}</li>{% endfor %}
+      </ul>
+      <strong class="price">{{ order.total | vnd }}</strong>
+    </section>
+  {% else %}
+    <p class="empty">Bạn chưa có đơn hàng.</p>
+  {% endfor %}
+{% endblock %}

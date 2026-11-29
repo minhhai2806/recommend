@@ -1,0 +1,25 @@
+{% extends "shop/base.html" %}
+{% set heading = 'Chỉnh sửa sản phẩm' if product else 'Thêm sản phẩm' %}
+{% block title %}{{ heading }}{% endblock %}
+{% block body %}
+  <section class="panel narrow">
+    <h1>{{ heading }}</h1>
+    <form class="form" method="post">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}">
+      <label>Tên sản phẩm <input name="name" maxlength="200" value="{{ request.form.get('name', product.name if product else '') }}" required></label>
+      <label>Danh mục <input name="category" maxlength="80" value="{{ request.form.get('category', product.category if product else '') }}" required></label>
+      <label>Thương hiệu <input name="brand" maxlength="80" value="{{ request.form.get('brand', product.brand if product else '') }}"></label>
+      <label>Mô tả <textarea name="description" maxlength="5000">{{ request.form.get('description', product.description if product else '') }}</textarea></label>
+      <label>URL ảnh <input name="image" type="url" maxlength="1500" value="{{ request.form.get('image', product.image if product else '') }}"></label>
+      <label>Giá (₫) <input name="price" type="number" min="1" max="1000000000" value="{{ request.form.get('price', product.price if product else '') }}" required></label>
+      <label>Tồn kho <input name="stock" type="number" min="0" max="1000000" value="{{ request.form.get('stock', product.stock if product else '0') }}" required></label>
+      <button>Lưu sản phẩm</button>
+    </form>
+    {% if product %}
+      <form class="remove" method="post" onsubmit="return confirm('Ẩn sản phẩm này khỏi cửa hàng?')">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}">
+        <button class="secondary" name="action" value="delete">Xóa khỏi cửa hàng</button>
+      </form>
+    {% endif %}
+  </section>
+{% endblock %}

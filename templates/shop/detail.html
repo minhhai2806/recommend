@@ -1,0 +1,63 @@
+{% extends "shop/base.html" %}
+{% from "shop/_products.html" import cards %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block body %}
+  <div class="detail panel">
+    <div class="product-image">
+      <img src="{{ product.image or url_for('static', filename='img/img_1.png') }}"
+        onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/img_1.png') }}'" alt="{{ product.name }}">
+    </div>
+    <div>
+      <a class="meta" href="{{ url_for('shop.home', category=product.category) }}">{{ product.category }}</a>
+      <h1>{{ product.name }}</h1>
+      {% if product.brand %}<p>Thương hiệu {{ product.brand }}</p>{% endif %}
+      <p class="price">{{ product.price | vnd }}</p>
+      <p>{{ 'Còn ' ~ product.stock ~ ' sản phẩm' if product.stock else 'Hết hàng' }}</p>
+      {% if product.catalog_rating %}<p class="meta">Dữ liệu Walmart · {{ product.catalog_rating }} / 5</p>{% endif %}
+      {% if g.account %}
+        <div class="actions">
+          {% if product.stock %}
+            <form class="actions" method="post" action="{{ url_for('shop.update_cart', product_id=product.id) }}">
+              <input type="hidden" name="csrf" value="{{ session.csrf }}">
+              <input type="hidden" name="action" value="add">
+              <input class="quantity" type="number" name="quantity" aria-label="Số lượng" min="1" max="{{ product.stock }}" value="1" required>
+              <button>Thêm vào giỏ</button>
+            </form>
+          {% endif %}
+          <form method="post" action="{{ url_for('shop.like', product_id=product.id) }}">
+            <input type="hidden" name="csrf" value="{{ session.csrf }}">
+            <button class="secondary">{{ 'Bỏ thích' if liked else 'Yêu thích' }}</button>
+          </form>
+        </div>
+      {% else %}
+        <a class="button" href="{{ url_for('shop.login', next=request.path) }}">Đăng nhập để mua hàng</a>
+      {% endif %}
+      {% if product.description %}<details class="description"><summary>Mô tả sản phẩm</summary><p>{{ product.description }}</p></details>{% endif %}
+    </div>
+  </div>
+  {% if featured %}
+    <section class="section"><h2>{{ source }}</h2>{{ cards(featured) }}</section>
+  {% endif %}
+  <section class="section panel" id="reviews">
+    <h2>Đánh giá sản phẩm</h2>
+    {% if g.account %}
+      <form class="form" method="post" action="{{ url_for('shop.review', product_id=product.id) }}">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}">
+        <label>Số sao
+          <select name="rating">
+            {% for n in [5, 4, 3, 2, 1] %}
+              <option value="{{ n }}" {{ 'selected' if own_review and own_review.rating == n }}>{{ n }} sao</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Nhận xét <textarea name="comment" maxlength="2000" required>{{ own_review.comment if own_review else '' }}</textarea></label>
+        <button>{{ 'Cập nhật đánh giá' if own_review else 'Gửi đánh giá' }}</button>
+      </form>
+    {% endif %}
+    {% for review in reviews %}
+      <article class="review"><strong>{{ review.name }}</strong> · {{ review.rating }}/5 sao<p>{{ review.comment }}</p></article>
+    {% else %}
+      <p class="meta">Chưa có đánh giá từ khách hàng của cửa hàng.</p>
+    {% endfor %}
+  </section>
+{% endblock %}

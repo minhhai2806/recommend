@@ -1,0 +1,17 @@
+{% macro cards(products) %}
+  <div class="grid">
+    {% for p in products %}
+      <a class="card" href="{{ url_for('shop.detail', product_id=p.id) }}">
+        <div class="product-image">
+          <img src="{{ p.image or url_for('static', filename='img/img_1.png') }}" loading="lazy" alt=""
+            onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/img_1.png') }}'">
+        </div>
+        <div class="card-body">
+          <p class="meta">{{ p.brand or p.category }}</p>
+          <h3>{{ p.name }}</h3>
+          <p class="price">{{ p.price | vnd }}</p>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+{% endmacro %}
